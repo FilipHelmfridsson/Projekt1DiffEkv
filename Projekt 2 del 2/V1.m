@@ -33,7 +33,7 @@ u_exakt_fun = @(x, t) sin(pi*x)*cos(pi*t);
 
 L = 1;
 c = 1;
-konstigtV = 0.5; %v = c*deltat/h
+konstigtV = 0.5; %v = c*deltat/h Courantal
 T = 0.7;
 
 [x100, u100] = solve_wave_central(u0_fun, v0_fun, c, L, 100, konstigtV, T);
