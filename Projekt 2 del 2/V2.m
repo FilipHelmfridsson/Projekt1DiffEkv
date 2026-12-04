@@ -112,6 +112,8 @@ end
 
 % c)
 
+% i)
+
 L = 1;
 c = 1;
 konstigtV = 0.5;
@@ -123,32 +125,47 @@ u_exakt_fun = @(x,t) 1/2*(u0_fun(x - c*t) + u0_fun(x + c*t));
 
 i = 1;
 
-steglangder = 5;
-for N = [100.*(2.^[0:steglangder])]
-    h = L / N;
+mangaN = [100, 200, 400, 800];
+for N = mangaN
     [x, u_num] = los_vag_uppvind(u0_fun,c,L,N,konstigtV,T);
     [x2, u_num2] = los_vag_Central(u0_fun, v0_fun, c, L, N, konstigtV, T);
     
-    u_ex(i) = u_exakt_fun(x, T);
+    u_ex = u_exakt_fun(x, T);
     
-    % Diskret 2-norm
-    fel_2norm_upvind(i) = sqrt(h * sum((u_num - u_ex).^2));
-    fel_2norm_central(i) = sqrt(h * sum((u_num2 - u_ex).^2));
+    % Största felet (maxnorm)
+    fel_max_upvind(i) = max(abs(u_num - u_ex));
+    fel_max_central(i) = max(abs(u_num2 - u_ex));
 
     i = i+1;
 end
 
 % Noggrannhetsordning p = log2(fel_förra / fel_nu)
-ordning = [NaN, log2(fel_2norm_upvind(1:end-1) ./ fel_2norm(2:end))];
-ordning2 = [NaN, log2(fel_2norm_central(1:end-1) ./ fel_2norm(2:end))];
+ordning = [NaN, log2(fel_max_upvind(1:end-1) ./ fel_max_upvind(2:end))];
+ordning2 = [NaN, log2(fel_max_central(1:end-1) ./ fel_max_central(2:end))];
 
 % Utskrift av tabell
-fprintf('%6s  %12s  %8s\n', 'N', 'fel 2-norm', '0rdning');
-fprintf('---------------------------------\n');
+fprintf('%6s  %12s  %8s  %12s  %8s\n', 'N', 'maxfel upw', 'ordning', 'maxfel cent', 'ordning');
+fprintf('-------------------------------------------------------\n');
 
-i = 1;
-
-for N = [100.*(2.^[0:steglangder])]
-    fprintf('%6d  %12.4e  %8.3f\n', N, fel_2norm(i), ordning(i));
-    i = i+1;
+for i = 1:length(mangaN)
+    fprintf('%6d  %12.4e  %8.3f  %12.4e  %8.3f\n', mangaN(i), fel_max_upvind(i), ordning(i), fel_max_central(i), ordning2(i));
 end
+
+% ii) Diskontinuerlig lösning
+u0_fun = @(x) double(x >= 0.4 & x <= 0.6);
+u_exakt_fun = @(x,t) 1/2*(u0_fun(x - c*t) + u0_fun(x + c*t));
+
+[x, u_upw] = los_vag_uppvind(u0_fun, c, L, 400, 1, T);
+[x, u_cen] = los_vag_Central(u0_fun, v0_fun, c, L, 400, 1, T);
+u_ex = u_exakt_fun(x, T);
+
+figure;
+subplot(2,1,1); plot(x, u_cen, 'b', x, u_ex, 'r--'); title('Central'); legend('Numerisk','Exakt'); grid on;
+subplot(2,1,2); plot(x, u_upw, 'b', x, u_ex, 'r--'); title('Upwind');  legend('Numerisk','Exakt'); grid on;
+
+fprintf('Central: max %.4f, min %.4f\n', max(u_cen), min(u_cen));
+fprintf('Upwind:  max %.4f, min %.4f\n', max(u_upw), min(u_upw));
+
+% iii)
+% För en slät lösning bör man välja central då den har nogrranhetsordningen 2 (mot 1), men för en diskontinuerlig
+% lösning bör man välja upwind, då den är stabil.
