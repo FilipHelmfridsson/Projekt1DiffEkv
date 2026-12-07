@@ -149,8 +149,8 @@ end
 u0_fun = @(x) double(x >= 0.4 & x <= 0.6);
 u_exakt_fun = @(x,t) 1/2*(u0_fun(x - c*t) + u0_fun(x + c*t));
 
-[x, u_upw] = los_vag_uppvind(u0_fun, c, L, 400, 1, T);
-[x, u_cen] = los_vag_Central(u0_fun, v0_fun, c, L, 400, 1, T);
+[x, u_upw] = los_vag_uppvind(u0_fun, c, L, 400, 0.5, T);
+[x, u_cen] = los_vag_Central(u0_fun, v0_fun, c, L, 400, 0.5, T);
 u_ex = u_exakt_fun(x, T);
 
 figure;
