@@ -161,7 +161,7 @@ fprintf('central: max %.4f, min %.4f\n', max(u_cen), min(u_cen));
 fprintf('Uppvind:  max %.4f, min %.4f\n', max(u_upw), min(u_upw));
 
 % iii)
-% Vi använder samma som ii bara sätter v=1 itsället för 0,5 i uppvind och central funktionerna
-% För en slät lösning bör man välja central då den har nogrranhetsordningen 2 (mot 1), men för en diskontinuerlig
-% lösning bör man välja upwind, då den är stabil.
+%Vi använder samma som ii bara sätter v=1 itsället för 0,5 i uppvind och central funktionerna
+%För en slät lösning bör man välja central då den har nogrranhetsordningen 2 (mot 1), men för en diskontinuerlig
+%lösning bör man välja upwind, då den är stabil.
 

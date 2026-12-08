@@ -1,29 +1,29 @@
 function [x, Um] = poisson2d(N, f)
-    % -Laplace u = f på (0,1)^2, u = 0 på randen
+    %-Laplace u = f på (0,1)^2, u = 0 på randen
 
     h = 1/N;
     x = (0:N) * h;
-    xi = x(2:N);                                     % inre punkter
+    xi = x(2:N); % inre punkter
 
     n = N - 1;
     
     e = ones(n, 1);
 
-    T = spdiags([-e 2*e -e], -1:1, n, n) / h^2;      % -u_xx i 1D
+    T = spdiags([-e 2*e -e], -1:1, n, n) / h^2; % -u_xx i 1D
 
     I = speye(n);
 
-    A = kron(I, T) + kron(T, I);                     % fempunktsstencilen
+    A = kron(I, T) + kron(T, I); % fempunktsstencilen
 
-    [X, Y] = ndgrid(xi, xi);                         % X(i,j) = x_i, Y(i,j) = y_j
+    [X, Y] = ndgrid(xi, xi);% X(i,j) = x_i, Y(i,j) = y_j
 
-    F = f(X, Y);                                     % F(i,j) = f(x_i, y_j)
+    F = f(X, Y);% F(i,j) = f(x_i, y_j)
 
-    U = A \ F(:);                                    % F(:) staplar kolumner
+    U = A \ F(:);% F(:) staplar kolumner
 
-    Um = zeros(N + 1);                               % Um: lösningen på nätet
+    Um = zeros(N + 1);% Um: lösningen på nätet
 
-    Um(2:N, 2:N) = reshape(U, n, n);                 % Um(i+1,j+1) = u_{i,j}
+    Um(2:N, 2:N) = reshape(U, n, n);% Um(i+1,j+1) = u_{i,j}
 end
 
 
@@ -38,12 +38,12 @@ function [x, Um] = poisson2d_var(N, f, a)
     % Förallokera med högst 5 element per rad (diagonal + 4 grannar)
     I = zeros(5*n^2, 1); J = I; V = I;
     F = zeros(n^2, 1);
-    p = 0;                                           % antal ifyllda element
+    p = 0;% antal ifyllda element
 
     for j = 1:n
         for i = 1:n
-            k  = i + n*(j-1);                        % radnummer för nod i,j
-            xi = x(i+1); yj = x(j+1);                % x(1) = 0 alltså x_i = x(i+1)
+            k  = i + n*(j-1);% radnummer för nod i,j
+            xi = x(i+1); yj = x(j+1);% x(1) = 0 alltså x_i = x(i+1)
 
             aE = a(xi + h/2, yj);
             aW = a(xi - h/2, yj);
@@ -68,7 +68,7 @@ function [x, Um] = poisson2d_var(N, f, a)
     U = A \ F;
 
     Um = zeros(N + 1);
-    Um(2:N, 2:N) = reshape(U, n, n);                 % Um(i+1,j+1) = u_{i,j}
+    Um(2:N, 2:N) = reshape(U, n, n);% Um(i+1,j+1) = u_{i,j}
 end
 
 
@@ -103,7 +103,7 @@ end
 ordning = [NaN, log2(fel_max(1:end-1) ./ fel_max(2:end))];
 
 fprintf('%6s  %12s  %8s\n', 'N', 'maxfel', 'ordning');
-fprintf('------------------------------\n');
+
 for k = 1:length(mangaN)
     fprintf('%6d  %12.4e  %8.3f\n', mangaN(k), fel_max(k), ordning(k));
 end
@@ -116,11 +116,11 @@ end
 N = 40;
 [~, U_kron] = poisson2d(N, f);
 [~, U_var1] = poisson2d_var(N, f, @(x, y) 1);
-fprintf('\nKontroll a = 1:  max|U_var - U_kron| = %.2e\n', max(abs(U_var1 - U_kron), [], 'all'));
+fprintf('\nKontroll a = 1:  max(U_var -U_kron) = %.2e\n', max(abs(U_var1 - U_kron), [], 'all'));
 
 % Kontroll 2: a = 2 ska ge halva lösningen för a = 1
 [~, U_var2] = poisson2d_var(N, f, @(x, y) 2);
-fprintf('Kontroll a = 2:  max|U(a=2) - U(a=1)/2| = %.2e\n', max(abs(U_var2 - U_var1/2), [], 'all'));
+fprintf('Kontroll a = 2:  max(U(a=2) - U(a=1)/2) = %.2e\n', max(abs(U_var2 - U_var1/2), [], 'all'));
 
 % Värmekälla f = 1, jämför a = 1 med dåligt ledande område i mitten
 N = 80;
@@ -155,12 +155,12 @@ title('a = 1 - 0.95 e^{-30 r^2}');
 fprintf('Max temepratur a = 1:         %.4f\n', max(U_a1(:)));
 fprintf('Max temperatur variabel a:    %.4f\n', max(U_amid(:)));
 
-% Förklaring:
+% lite Förklaring:
 % Temperaturen är högst i mitten i båda fallen, eftersom värmen som bildas
 % där har längst väg ut till kanterna där u = 0. Med variabel a är mitten
 % dåligt ledande (a = 0.05), så värmen som bildas där har svårt att ta sig
 % ut och temperaturen blir högre (max ca 0.099 mot 0.074, ca 35 %). Flödet a*grad(u) måste vara
-% ungefär kontinuerligt, så där a är litet blir grad(u) stort --> en brant
+% ugefär kontinuerligt, så där a är litet blir grad(u) stort --> en brant
 % topp i mitten. Utanför det dåligt ledande området liknar lösningen fallet a = 1.
 
 % c)
